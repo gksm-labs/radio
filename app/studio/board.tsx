@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { QRCodeSVG } from "qrcode.react";
+import { QrDialog } from "./qr-dialog";
 import { ArrowDown, ArrowUp, Check, ExternalLink, Headphones, LogOut, Play, QrCode, SkipForward, X } from "lucide-react";
 import { historySize, labels, type Item, type Operation, type Snapshot } from "../../lib/queue";
 import { Header, TrackInfo, errorText, post } from "../ui";
@@ -175,11 +175,7 @@ export default function Studio() {
           {ready.length ? ready.map(row) : <p>Tu nájdeš schválené pesničky.</p>}
         </section>
       </fieldset>
-      {qr && <dialog ref={el => { if (el && !el.open) el.showModal(); }} onClose={() => setQr(false)}>
-        <div className="line"><h2>Rádio Gympel</h2><button aria-label="Zavrieť" onClick={() => setQr(false)}><X/></button></div>
-        <QRCodeSVG value={location.origin + "/"} size={360} marginSize={3} fgColor="#091b45"/>
-        <p>{location.origin}</p>
-      </dialog>}
+      {qr && <QrDialog close={() => setQr(false)}/>}
     </main>}
   </div>;
 }

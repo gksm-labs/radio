@@ -2,6 +2,8 @@
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { join } from "node:path";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
 
 const origin = "http://127.0.0.1:3100";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -26,6 +28,38 @@ try {
   await studio.getByLabel("Heslo").fill("radio-local");
   await studio.getByRole("button", { name: "Prihlásiť sa" }).click();
   await studio.getByText("Príjem otvorený").waitFor();
+  await studio.setViewportSize({width:375, height:812});
+  await studio.getByRole("button", {name:"QR kód"}).click();
+  const dialog = studio.getByRole("dialog");
+  await dialog.waitFor();
+  await capture(studio, "studio-qr-375");
+  assert.ok(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth));
+  const scanner = await browser.newPage();
+  await scanner.addScriptTag({path:fileURLToPath(import.meta.resolve("jsqr"))});
+  for (const [format, mime] of [["SVG", "image/svg+xml"], ["JPG", "image/jpeg"]]) {
+    const button = dialog.getByRole("button", {name:`Stiahnuť ${format}`});
+    assert.ok(await button.isVisible(), `missing ${format} download`);
+    const [download] = await Promise.all([studio.waitForEvent("download"), button.click()]);
+    assert.ok(download.suggestedFilename().endsWith(`.${format.toLowerCase()}`));
+    const file = await readFile(await download.path());
+    if (format === "JPG") assert.equal(file.readUInt16BE(), 0xffd8);
+    else assert.match(file.toString(), /<svg\b/);
+    const url = await scanner.evaluate(async source => {
+      const image = new Image();
+      image.src = source;
+      await image.decode();
+      const canvas = document.createElement("canvas");
+      canvas.width = canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(image, 0, 0, 512, 512);
+      return window.jsQR(ctx.getImageData(0, 0, 512, 512).data, 512, 512)?.data;
+    }, `data:${mime};base64,${file.toString("base64")}`);
+    assert.equal(url, `${origin}/`, `${format} must scan to the student page`);
+  }
+  await scanner.close();
+  await studio.keyboard.press("Escape");
+  await studio.setViewportSize({width:1360, height:900});
+  await capture(phone, "radio-intro-375");
   await phone.route("**/api/search?*", r => r.abort(), { times: 1 });
   await phone.getByRole("searchbox").fill("Test rádia");
   await phone.getByText(/Vyhľadávanie je nedostupné/).waitFor();
@@ -100,7 +134,7 @@ try {
   await studio.reload();
   await studio.getByLabel("Heslo").waitFor();
   for (const p of [phone, studio, listener]) assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  console.log("OK: submission, login, moderation, public and private air times, dedication privacy, logout");
+  console.log("OK: SVG and JPG QR scans, submission, login, moderation, public and private air times, dedication privacy, logout");
 } finally {
   await browser.close();
 }
