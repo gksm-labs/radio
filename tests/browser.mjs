@@ -1,4 +1,4 @@
-// Run with npm run test:browser.
+// Run with bun run test:browser.
 import { chromium } from "playwright-core";
 import assert from "node:assert/strict";
 import { join } from "node:path";

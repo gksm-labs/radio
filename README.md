@@ -4,32 +4,32 @@
 
 ## Lokálny vývoj bez účtu Cloudflare
 
-Potrebuješ Node.js 24 a npm. Wrangler je súčasťou projektu. Next.js zostaví statické stránky do `out/`, Wrangler obslúži stránky aj Worker a pripojí lokálnu D1.
+Na inštaláciu a spúšťanie skriptov používaj Bun. Next.js, Wrangler a testy potrebujú aj Node.js 24. Wrangler je súčasťou projektu. Next.js zostaví statické stránky do `out/`, Wrangler obslúži stránky aj Worker a pripojí lokálnu D1.
 
 ```sh
-npm ci
-npm run cf:dev
+bun install --frozen-lockfile
+bun run cf:dev
 ```
 
-Otvor [rádio](http://127.0.0.1:8787) a [štúdio](http://127.0.0.1:8787/studio). Heslo je `radio-local`, Turnstile používa verejné testovacie kľúče. Na overenie Turnstile a vyhľadávanie potrebuješ internet. `npm run dev` a `npm start` sú skratky pre `cf:dev`. Pri zmene stránok, CSS alebo migrácií reštartuj príkaz, aby sa obnovil export. Zmeny Workera sleduje Wrangler.
+Otvor [rádio](http://127.0.0.1:8787) a [štúdio](http://127.0.0.1:8787/studio). Heslo je `radio-local`, Turnstile používa verejné testovacie kľúče. Na overenie Turnstile a vyhľadávanie potrebuješ internet. `bun run dev` a `bun run start` sú skratky pre `cf:dev`. Pri zmene stránok, CSS alebo migrácií reštartuj príkaz, aby sa obnovil export. Zmeny Workera sleduje Wrangler.
 
-Lokálne migrácie sa aplikujú automaticky do `.wrangler/state/`. Samostatne ich spustíš cez `npm run db:migrate:local`. Stará databáza `data/radio.sqlite` sa nečíta, nemaže ani nenahráva. Nová lokálna aj vzdialená D1 začínajú prázdne a majú oddelené dáta.
+Lokálne migrácie sa aplikujú automaticky do `.wrangler/state/`. Samostatne ich spustíš cez `bun run db:migrate:local`. Stará databáza `data/radio.sqlite` sa nečíta, nemaže ani nenahráva. Nová lokálna aj vzdialená D1 začínajú prázdne a majú oddelené dáta.
 
 ## Prvé nasadenie na Cloudflare
 
-1. Spusť `npm ci` a `npm run cf:login`. Pri viacerých účtoch nastav `CLOUDFLARE_ACCOUNT_ID` na správny účet. Na prvé použitie `workers.dev` si v Cloudflare Workers & Pages nastav subdoménu účtu.
-2. Spusť **raz** `npm run db:create`. Vytvorí vzdialenú databázu `radio-gympel`. Skopíruj jej UUID z výstupu do `d1_databases[0].database_id` vo [wrangler.jsonc](wrangler.jsonc) namiesto núl. Ak už máš D1 pre rádio, použi jej názov a ID. Konfiguráciu ponechaj vo formáte JSON bez komentárov, číta ju aj skript.
+1. Spusť `bun install --frozen-lockfile` a `bun run cf:login`. Pri viacerých účtoch nastav `CLOUDFLARE_ACCOUNT_ID` na správny účet. Na prvé použitie `workers.dev` si v Cloudflare Workers & Pages nastav subdoménu účtu.
+2. Spusť **raz** `bun run db:create`. Vytvorí vzdialenú databázu `radio-gympel`. Skopíruj jej UUID z výstupu do `d1_databases[0].database_id` vo [wrangler.jsonc](wrangler.jsonc) namiesto núl. Ak už máš D1 pre rádio, použi jej názov a ID. Konfiguráciu ponechaj vo formáte JSON bez komentárov, číta ju aj skript.
 3. V Cloudflare Turnstile vytvor widget typu **Managed**. Povoľ hostname `radio-gympel.<tvoja-subdoména>.workers.dev` a prípadnú vlastnú doménu, bez `https://` a ciest.
 4. Skopíruj `.env.example` do `.env.deploy` a doplň tri hodnoty. `ADMIN_PASSWORD` je jedinečné heslo štúdia (aspoň 12 znakov). `NEXT_PUBLIC_TURNSTILE_SITE_KEY` je verejný kľúč prehliadača. `TURNSTILE_SECRET_KEY` je tajný kľúč toho istého widgetu. Súbor `.env.deploy` je ignorovaný Gitom. Premenné prostredia majú prednosť pred súborom.
 5. Z koreňa projektu spusti:
 
    ```sh
-   npm run deploy
+   bun run deploy
    ```
 
-Skript skontroluje nastavenia, spustí testy a kontrolu typov, zostaví web s verejným kľúčom a preverí balík cez `wrangler deploy --dry-run`. Potom aplikuje čakajúce migrácie do vzdialenej D1 a publikuje Worker so statickými súbormi. Heslo a tajný kľúč odovzdáva cez `--secrets-file` ako Workers Secrets. Migrácie aj publikovanie sú samostatné kroky: ak publikovanie zlyhá, migrácie zostávajú aplikované. Po oprave zopakuj `npm run deploy`. Nové migrácie pridávaj ako ďalší očíslovaný súbor do `migrations/`.
+Skript skontroluje nastavenia, spustí testy a kontrolu typov, zostaví web s verejným kľúčom a preverí balík cez `wrangler deploy --dry-run`. Potom aplikuje čakajúce migrácie do vzdialenej D1 a publikuje Worker so statickými súbormi. Heslo a tajný kľúč odovzdáva cez `--secrets-file` ako Workers Secrets. Migrácie aj publikovanie sú samostatné kroky: ak publikovanie zlyhá, migrácie zostávajú aplikované. Po oprave zopakuj `bun run deploy`. Nové migrácie pridávaj ako ďalší očíslovaný súbor do `migrations/`.
 
-Pri ďalších zmenách stačí `npm run deploy`. Nepublikuj priamo `out/` z `cf:dev` alebo `cf:check`: obsahuje testovací kľúč. V CI nastav tri hodnoty z `.env.example`, `CLOUDFLARE_ACCOUNT_ID` a `CLOUDFLARE_API_TOKEN` s oprávneniami upravovať Workers Scripts a D1. Cloudflare token patrí do prostredia CI, nie do webu.
+Pri ďalších zmenách stačí `bun run deploy`. Nepublikuj priamo `out/` z `cf:dev` alebo `cf:check`: obsahuje testovací kľúč. V CI nastav tri hodnoty z `.env.example`, `CLOUDFLARE_ACCOUNT_ID` a `CLOUDFLARE_API_TOKEN` s oprávneniami upravovať Workers Scripts a D1. Cloudflare token patrí do prostredia CI, nie do webu.
 
 Pre vlastnú doménu pridaj v **Workers & Pages → radio-gympel → Settings → Domains & Routes → Add → Custom Domain** napríklad `radio.gksm.sk`. Povoľ ju aj v Turnstile. Otvor `/studio` cez túto adresu, aby na ňu smeroval QR kód. Vyskúšaj vyhľadanie, odoslanie a moderovanie z telefónu.
 
@@ -49,8 +49,8 @@ Pre vlastnú doménu pridaj v **Workers & Pages → radio-gympel → Settings �
 
 ## Overenie
 
-- `npm run cf:check` – testy s lokálnou D1, typy, statický build a Wrangler dry-run bez vzdialených zmien a bez prihlásenia.
-- `npm run test:browser` – test cez lokálny Wrangler s dočasnou D1 a testovacím Turnstile. Potrebuje Google Chrome, internet a voľný port 3100. Overí formulár, prihlásenie, moderovanie, časy a súkromie venovaní.
-- `npm test` – samotné testy logiky a lokálnej D1. `npm run typecheck` – kontrola typov.
+- `bun run cf:check` – testy s lokálnou D1, typy, statický build a Wrangler dry-run bez vzdialených zmien a bez prihlásenia.
+- `bun run test:browser` – test cez lokálny Wrangler s dočasnou D1 a testovacím Turnstile. Potrebuje Google Chrome, internet a voľný port 3100. Overí formulár, prihlásenie, moderovanie, časy a súkromie venovaní.
+- `bun run test` – samotné testy logiky a lokálnej D1. `bun run typecheck` – kontrola typov.
 
 Logo školy pochádza z [EduPage GKŠM](https://gymmo.edupage.org/). Písmo Space Grotesk je poskytované lokálne cez Fontsource.

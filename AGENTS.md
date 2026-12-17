@@ -1,3 +1,5 @@
+Use Bun for dependency management and project scripts. Commit `bun.lock`. Run `bun run test` for the Node test suite and `bun run cf:check` for the full deployment check.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

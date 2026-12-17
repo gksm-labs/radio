@@ -1,6 +1,6 @@
 export function productionConfig(id, values) {
   if (!/^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(id) || /^0{8}-0{4}-0{4}-0{4}-0{12}$/.test(id)) {
-    throw new Error("Nastav database_id pre DB vo wrangler.jsonc podľa výstupu npm run db:create.");
+    throw new Error("Nastav database_id pre DB vo wrangler.jsonc podľa výstupu bun run db:create.");
   }
   const { ADMIN_PASSWORD, TURNSTILE_SECRET_KEY, NEXT_PUBLIC_TURNSTILE_SITE_KEY } = values;
   if (!ADMIN_PASSWORD || ADMIN_PASSWORD.trim().length < 12) {
