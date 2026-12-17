@@ -1,0 +1,43 @@
+{
+  "name": "radio-gympel",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "npm run cf:dev",
+    "build": "next build",
+    "start": "npm run cf:dev",
+    "cf:dev": "node scripts/cloudflare.mjs dev",
+    "cf:check": "node scripts/cloudflare.mjs check",
+    "cf:login": "wrangler login",
+    "db:create": "wrangler d1 create radio-gympel --location weur --no-update-config",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local --force",
+    "deploy": "node scripts/cloudflare.mjs deploy",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "test:browser": "node scripts/cloudflare.mjs browser",
+    "typecheck": "next typegen && tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/space-grotesk": "^5",
+    "lucide-react": "^1.93.0",
+    "next": "16.5.2",
+    "qrcode.react": "^4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "youtubei.js": "18.3.0",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261210.1",
+    "@types/node": "^24",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "miniflare": "^5.20261210.1",
+    "playwright-core": "^1.55",
+    "tsx": "^4",
+    "typescript": "^5.9",
+    "wrangler": "^4.175.0"
+  }
+}

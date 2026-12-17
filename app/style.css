@@ -1,0 +1,171 @@
+:root {
+  --ink: #091b45;
+  --blue: #244ad7;
+  --gold: #ffba00;
+  --ice: #f4f8ff;
+  --muted: #506082;
+  --line: #d7e1f3;
+  --red: #aa2634;
+  font: 500 100%/1.45 "Space Grotesk Variable", sans-serif;
+  color: var(--ink);
+  background: var(--ice);
+}
+* { box-sizing: border-box }
+body, p, h1, h2, h3 { margin: 0 }
+a { text-decoration: none; color: inherit }
+button, input, textarea { font: inherit; color: inherit; min-width: 0 }
+button { cursor: pointer; border: 0; padding: 0; background: none; font-weight: 700 }
+button:disabled, fieldset:disabled button { cursor: default; opacity: .63 }
+:focus-visible { outline: 3px solid #4673ef; outline-offset: 4px }
+.top :focus-visible { outline-color: var(--gold) }
+svg { flex-shrink: 0 }
+button, .inline, .brand, .tools, footer a, .track, .line, .wrap, .cover, .searchbox {
+  display: flex; align-items: center; gap: .55rem;
+}
+.top { color: white; background: var(--ink) }
+.wrap { max-width: 1160px; margin: auto; padding: 15px 32px; justify-content: space-between }
+.brand { font-size: 1.48rem; font-weight: 700; letter-spacing: -.055em; gap: 14px; white-space: nowrap }
+.brand img { object-fit: contain }
+.pill { padding: .62rem 1rem; border-radius: 40px; font-size: .92rem; color: white; border: 1px solid #8195bf }
+.pill:hover { background: #ffffff19 }
+.student { display: flex; flex-direction: column; min-height: 100svh }
+.hero {
+  color: white; position: relative; overflow: hidden; isolation: isolate; padding-bottom: 72px;
+  background: linear-gradient(#102c74 0%, #274fc7 60%, #6499ea 100%);
+}
+.hero::before {
+  content: ""; position: absolute; inset: -260px -48px 0; z-index: -2;
+  background: url("/snow.svg") repeat; pointer-events: none; opacity: .8;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero::before { animation: snowfall 24s linear infinite }
+  @keyframes snowfall { to { transform: translateY(260px) } }
+}
+.hero::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: url("/school.svg") bottom left / clamp(200px, 85vw - 660px, 540px) auto no-repeat,
+    url("/pines.svg") bottom right / clamp(185px, 74vw - 600px, 490px) auto no-repeat,
+    linear-gradient(transparent calc(100% - 24px), var(--ice) calc(100% - 24px));
+}
+.poster {
+  display: grid; grid-template-columns: 55% 45%; align-items: center;
+  margin: auto; max-width: 808px; padding: 26px 24px 8px; position: relative;
+}
+.poster h1 { font-size: clamp(2.2rem, 10.1vw, 5.2rem); letter-spacing: -.058em; font-weight: 700; line-height: .98; align-self: end }
+.poster p { align-self: start; font-size: clamp(1rem, 2.5vw, 1.22rem); margin-top: 18px; line-height: 1.35; letter-spacing: -.015em }
+.radio { grid-area: 1 / 2 / 3 / 3; width: 100%; height: auto; display: block }
+.sheet {
+  max-width: 800px; width: calc(100% - 48px); background: white; position: relative;
+  margin: -50px auto 0; border-radius: 24px; padding: clamp(1.45rem, 4vw, 2.5rem);
+  box-shadow: 0 12px 35px #0e288110, 0 3px 6px #0e288109; z-index: 1;
+}
+.sheet label[for="song"], .sheet strong { font-size: 1.32rem; letter-spacing: -.04em }
+fieldset { margin: 0; border: none; padding: 0; min-width: 0 }
+label { display: block; font-weight: 700; letter-spacing: -.02em }
+label input, textarea, .searchbox {
+  width: 100%; padding: 13px 15px; border: 1.5px solid #afbfde; background: #fff;
+  border-radius: 11px; margin-top: 7px; color: var(--ink); font-weight: 500;
+}
+textarea { display: block; min-height: 90px; resize: vertical }
+::placeholder { color: #627197; opacity: 1 }
+.searchbox { border: 2px solid var(--blue); color: var(--blue); gap: 12px; padding: 0 17px; margin-top: 12px }
+.searchbox:focus-within { box-shadow: 0 0 0 4px #dce5ff }
+.searchbox input { width: 100%; outline: 0; background: transparent; padding: 16px 0; border: none; color: var(--ink); font-size: 1.1rem }
+input[type="search"]::-webkit-search-cancel-button { display: none }
+.hint, .error, .notice { margin-top: 12px; font-size: .94rem; color: var(--muted) }
+.error { color: var(--red); margin-bottom: 12px }
+.notice { margin: 0 0 16px; background: #fff1bd; color: #624010; border-radius: 10px; padding: 14px }
+.line { justify-content: space-between; flex-wrap: wrap }
+.pickerLinks { margin: 10px 0 12px; gap: 0 16px }
+.textBtn { color: var(--blue); font-size: .94rem; min-height: 40px; gap: 7px }
+.textBtn:hover, footer a:hover { text-decoration: underline }
+.fields, .dedFields { display: grid; gap: 16px; margin-top: 16px }
+.fields { grid-template-columns: repeat(2, minmax(0,1fr)); margin-bottom: 20px }
+.dedication { border-top: 1px solid var(--line); margin-bottom: 10px }
+.disclosure { width: 100%; font-size: 1.05rem; padding: 20px 0; gap: 11px; letter-spacing: -.015em }
+.disclosure svg:first-child { color: var(--blue) }
+.disclosure svg:last-child { margin-left: auto }
+.disclosure[aria-expanded="true"] svg:last-child { transform: rotate(180deg) }
+.dedFields { margin: 0 0 20px }
+.dedFields small { justify-self: end; color: var(--muted); margin-top: -12px }
+.primary { background: var(--gold); border-radius: 12px; font-size: 1.1rem; padding: 16px; justify-content: center; width: 100%; letter-spacing: -.025em }
+.primary:enabled:hover { background: #ffca2c }
+.primary:active { transform: translateY(1px) }
+.results { max-height: 330px; overflow-y: auto; margin-top: 8px; scrollbar-width: thin }
+.result { width: 100%; border-bottom: 1px solid var(--line); padding: 12px 8px; text-align: left; justify-content: space-between }
+.result:hover, .result:focus-visible { background: var(--ice); outline-offset: -3px }
+.track { min-width: 0; gap: 13px }
+.cover { height: 48px; width: 48px; border-radius: 8px; flex-shrink: 0; position: relative; justify-content: center; background: #e3ecff; color: var(--blue) }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; object-fit: cover }
+.metadata { min-width: 0; overflow-wrap: anywhere }
+.metadata b { display: block; line-height: 1.25; letter-spacing: -.02em }
+.metadata small { display: block; font-weight: 500; color: var(--muted); margin-top: 4px }
+.chosen, .receipt { margin: 14px 0 18px; padding: 16px; border-radius: 12px; background: var(--ice) }
+.receipt .line { margin-top: 12px }
+.receipt .line strong { font-size: 1rem }
+.sheet h2 { font-size: 1.55rem; margin-bottom: 16px; letter-spacing: -.05em }
+.sheet section .primary { margin-top: 22px }
+footer {
+  padding: 32px 8px; color: var(--muted); font-size: .88rem; max-width: 800px; width: calc(100% - 48px);
+  display: flex; gap: 16px; justify-content: space-between; margin: 0 auto;
+}
+.spin { animation: rotation 1s linear infinite }
+@keyframes rotation { to { transform: rotate(360deg) } }
+@media (min-width: 601px) and (max-width: 1020px) {
+  .student .hero { padding-bottom: 90px }
+  .student .sheet { margin-top: -28px }
+}
+@media (max-width: 720px) {
+  .wrap { padding: 12px 5% }
+  .brand { font-size: 1.19rem; gap: 9px }
+  .brand img { width: 40px; height: 34px }
+  .pill { font-size: .82rem; padding: 9px 12px }
+  .poster { padding: 20px 4% 12px 6% }
+  .sheet { border-radius: 18px; width: calc(100% - 28px); margin-top: -34px; padding: 22px 18px }
+  .sheet label[for="song"], .sheet strong { font-size: 1.18rem }
+  .searchbox { gap: 8px; padding: 0 10px }
+  .searchbox input { font-size: 1rem; padding: 14px 0 }
+  .searchbox svg { width: 20px }
+  .hint, .error, .textBtn { font-size: .87rem }
+  .fields { grid-template-columns: 1fr }
+  .primary { padding: 14px }
+  footer { padding: 24px 0; flex-wrap: wrap; font-size: .78rem; gap: 12px }
+  footer a { gap: 5px }
+}
+@media (max-width: 600px) {
+  .poster h1 { align-self: center }
+  .radio { grid-row: 1 }
+  .poster p { margin: 8px 0 0; grid-column: 1 / -1; font-size: clamp(.95rem, 3.9vw, 1.1rem); text-wrap: balance }
+  .poster p br { display: none }
+  .hero::after { background-size: 43% auto, 37% auto, auto }
+  .hero { padding-bottom: max(72px, 18vw) }
+  .sheet { margin-top: -18px }
+}
+@media (max-width: 370px) {
+  .brand { font-size: 1.05rem; gap: 6px }
+  .pill { font-size: .75rem; padding: 8px }
+  .sheet { padding: 18px 14px }
+  .pill svg { display: none }
+  .poster h1 { font-size: 9.8vw }
+  .searchbox input::placeholder { font-size: .88rem }
+}
+@media (prefers-reduced-motion: reduce) { .spin { animation: none } }
+
+/* Air times and the public on-air strip */
+.stamp { display: block; color: var(--muted); font-size: .85rem; font-weight: 500; margin-top: 3px; letter-spacing: 0 }
+.receipt .line > span { min-width: 0 }
+.onair { max-width: 800px; margin: 26px auto 0; width: calc(100% - 40px) }
+.onair h2 { font-size: 1.2rem; letter-spacing: -.04em; gap: 9px; margin-bottom: 12px }
+.onair h2 svg { color: var(--blue) }
+.nowPlaying { background: white; border-radius: 14px; padding: 16px; box-shadow: 0 3px 6px #0e288109 }
+.nowPlaying .stamp { color: var(--blue); font-weight: 700 }
+.onair h3 { margin-top: 16px; font-size: .96rem; color: var(--muted) }
+.recent { list-style: none; margin: 0; padding: 0 }
+.recent li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 4px; border-bottom: 1px solid var(--line) }
+.recent li:last-child { border-bottom: 0 }
+.recent .metadata { min-width: 0 }
+.recent .metadata b { font-weight: 500; font-size: .95rem }
+.recent .stamp { margin: 0; white-space: nowrap; flex-shrink: 0 }
+@media (max-width: 420px) {
+  .recent li { align-items: flex-start; flex-direction: column; gap: 2px }
+}

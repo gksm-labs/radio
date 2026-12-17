@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 240">
+  <defs>
+    <path id="window" d="M0 0H19V18H0ZM6 0V18M13 0V18M0 6H19" stroke="#264a95" stroke-width="1.6"/>
+    <g id="row">
+      <use href="#window"/><use href="#window" x="23"/><use href="#window" x="46"/>
+      <use href="#window" x="78"/><use href="#window" x="101"/><use href="#window" x="124"/>
+    </g>
+    <path id="fir" d="M0 0-17 42-7 39-25 76-13 72-33 113Q0 122 33 113L13 72 25 76 7 39 17 42Z"/>
+  </defs>
+  <path d="M0 152Q183 112 326 172T540 216V240H0" fill="#416cbc"/>
+  <g fill="#29539e">
+    <use href="#fir" transform="translate(296 104) scale(.8)"/>
+    <use href="#fir" transform="translate(331 124) scale(.75)"/>
+    <use href="#fir" transform="translate(365 141) scale(.62)"/>
+  </g>
+  <path d="M0 103 20 85 48 90 73 43 114 54 144 25 299 76V206H0Z" fill="#1b397b"/>
+  <path d="M20 85 48 90V209H20ZM73 43 114 54V210H73Z" fill="#4465a9"/>
+  <path d="M144 25 299 76V205H144Z" fill="#7694ce"/>
+  <path d="M144 153 299 170V206H144Z" fill="#4a69a6"/>
+  <path d="M0 103 20 85 48 90M48 90 73 43 114 54 144 25 299 76" stroke="#daedff" stroke-width="6" stroke-linejoin="round" fill="none"/>
+  <g fill="#ffdb85">
+    <g transform="translate(151 42) skewY(17)">
+      <use href="#row" fill="#35518b"/><use href="#window" x="46"/><use href="#window" x="101"/>
+    </g>
+    <g transform="translate(151 77) skewY(14)">
+      <use href="#row"/><use href="#window" x="78" fill="#30508d"/>
+    </g>
+    <g transform="translate(151 111) skewY(10)">
+      <use href="#row" fill="#264582"/><use href="#window"/><use href="#window" x="23"/><use href="#window" x="124"/>
+    </g>
+    <g transform="translate(151 143) skewY(6)"><use href="#row"/></g>
+    <path d="M77 139H126V194H77Z" stroke="#112f6d" stroke-width="4"/>
+    <path d="M78 158H126M90 140V194M104 140V194M117 140V194" stroke="#112f6d" stroke-width="4"/>
+  </g>
+  <path d="M60 131 87 121 152 127V140L126 145 60 139Z" fill="#163778"/>
+  <path d="M60 131 87 121 152 127 126 134Z" fill="#e1f4ff" stroke="#d7efff" stroke-width="5" stroke-linejoin="round"/>
+  <g fill="#123572"><use href="#fir" transform="translate(32 80) scale(1.15)"/><use href="#fir" transform="translate(258 124) scale(.7)"/></g>
+  <path d="M12 128 32 80 52 128 36 114 30 120 25 116ZM9 163 23 135 20 149 31 146ZM245 153 258 123 270 152 259 144 255 148Z" fill="#d0e7ff"/>
+  <path d="M0 194Q78 209 165 186T355 188L540 221V240H0" fill="#bcdcff"/>
+  <path d="M0 180Q70 185 144 207T403 216H540V240H0" fill="#f4f8ff"/>
+</svg>

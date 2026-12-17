@@ -1,0 +1,13 @@
+.next/
+out/
+.wrangler/
+.dev.vars*
+wrangler-debug*.log
+node_modules/
+.env*
+!.env.example
+data/
+*.tsbuildinfo
+next-env.d.ts
+.superpowers/
+test-results/
