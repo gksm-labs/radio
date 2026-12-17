@@ -160,7 +160,7 @@ export default function Page() {
       <section className="hero">
         <div className="poster">
           <h1>Vianoce <br/>na gympli</h1>
-          <p>Venuj pesničku celej triede. <br/>Alebo niekomu z vedľajšej.</p>
+          <p>Venuj pesničku niekomu, koho chceš potešiť.</p>
           <img className="radio" src="/radio.svg" width="436" height="324" alt=""/>
         </div>
       </section>
@@ -181,8 +181,8 @@ export default function Page() {
                 <Heart size={21}/>{dedicate ? "Venovanie" : "Pridať venovanie"}<ChevronDown size={20}/>
               </button>
               {dedicate && <div className="dedFields">
-                <label>Pre koho<input value={recipient} maxLength={60} placeholder="Napríklad pre celú 4. B" onChange={e => setRecipient(e.target.value)}/></label>
-                <label>Odkaz do éteru<textarea value={message} maxLength={180} placeholder="Čo im máme odkázať?" onChange={e => setMessage(e.target.value)} /></label>
+                <label>Pre koho<input value={recipient} maxLength={60} placeholder="Napríklad pre pani učiteľku" onChange={e => setRecipient(e.target.value)}/></label>
+                <label>Odkaz do éteru<textarea value={message} maxLength={180} placeholder="Čo máme prečítať v rádiu?" onChange={e => setMessage(e.target.value)} /></label>
                 <small>{message.length}/180</small>
               </div>}
             </div>

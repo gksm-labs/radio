@@ -52,7 +52,7 @@ button, .inline, .brand, .tools, footer a, .track, .line, .wrap, .cover, .search
   margin: auto; max-width: 808px; padding: 26px 24px 8px; position: relative;
 }
 .poster h1 { font-size: clamp(2.2rem, 10.1vw, 5.2rem); letter-spacing: -.058em; font-weight: 700; line-height: .98; align-self: end }
-.poster p { align-self: start; font-size: clamp(1rem, 2.5vw, 1.22rem); margin-top: 18px; line-height: 1.35; letter-spacing: -.015em }
+.poster p { align-self: start; font-size: clamp(1rem, 2.5vw, 1.22rem); margin-top: 18px; line-height: 1.35; letter-spacing: -.015em; text-wrap: balance }
 .radio { grid-area: 1 / 2 / 3 / 3; width: 100%; height: auto; display: block }
 .sheet {
   max-width: 800px; width: calc(100% - 48px); background: white; position: relative;
@@ -135,8 +135,7 @@ footer {
 @media (max-width: 600px) {
   .poster h1 { align-self: center }
   .radio { grid-row: 1 }
-  .poster p { margin: 8px 0 0; grid-column: 1 / -1; font-size: clamp(.95rem, 3.9vw, 1.1rem); text-wrap: balance }
-  .poster p br { display: none }
+  .poster p { margin: 8px 0 0; grid-column: 1 / -1; font-size: clamp(.95rem, 3.9vw, 1.1rem) }
   .hero::after { background-size: 43% auto, 37% auto, auto }
   .hero { padding-bottom: max(72px, 18vw) }
   .sheet { margin-top: -18px }
