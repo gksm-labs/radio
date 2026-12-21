@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { newStore } from "./database";
+import { database, newStore } from "./database";
+import { Store } from "../lib/store";
 import { submit } from "../lib/submission";
 
 function request(title = "Last Christmas") {
@@ -8,6 +9,37 @@ function request(title = "Last Christmas") {
     token: "example", nonce: crypto.randomUUID() };
 }
 const yes = async () => true;
+test("active capacity is atomic, keeps retries and allows new songs after moderation", async t => {
+  const binding = await database(t);
+  const db = new Store(binding);
+  const original = request();
+  const receipt = await submit(db, original, yes);
+  await binding.prepare(`WITH RECURSIVE n(i) AS (SELECT 1 UNION ALL SELECT i+1 FROM n WHERE i<498)
+    INSERT INTO requests(receipt, nonce, track, recipient, message, created, updated)
+    SELECT 'r'||i,'n'||i,'{}','','',1,1 FROM n`).run();
+  const results = await Promise.allSettled([submit(db,request("A"),yes),submit(db,request("B"),yes)]);
+  assert.equal(results.filter(r => r.status === "fulfilled").length, 1);
+  assert.equal(await submit(db,original,yes),receipt);
+  await db.update({op:"reject",id:2,version:0});
+  await submit(db,request("C"),yes);
+  await assert.rejects(db.update({op:"restore",id:2,version:1}), {status:409});
+  await db.update({op:"reject",id:3,version:1});
+  await db.update({op:"restore",id:2,version:2});
+  await assert.rejects(submit(db,request("D"),yes),{status:409});
+  assert.equal((await db.snapshot()).items.length,500);
+});
+test("concurrent restores report a version conflict rather than capacity exhaustion", async t => {
+  const db = await newStore(t);
+  await submit(db,request("A"),yes);
+  await submit(db,request("B"),yes);
+  await db.update({op:"reject",id:1,version:0});
+  await db.update({op:"reject",id:2,version:1});
+  const results = await Promise.allSettled([1,2].map(id => db.update({op:"restore",id,version:2})));
+  const rejected = results.filter(r => r.status === "rejected");
+  assert.equal(rejected.length,1);
+  assert.match(rejected[0].reason.message, /Poradie sa zmenilo/);
+});
+
 test("changed drafts never resolve silently to the original receipt", async t => {
   const db = await newStore(t);
   const original = request();

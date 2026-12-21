@@ -16,6 +16,9 @@ const transitions: Partial<Record<State, Partial<Record<Action["op"], State>>>> 
 };
 
 type Row = Record<string, unknown>;
+// Check inside the write so simultaneous submissions cannot claim the last slot twice.
+const room = "(SELECT count(*) FROM requests WHERE state IN ('pending','ready','playing')) < 500";
+const full = "Poradie je plné. Skús to znova, keď sa uvoľní miesto.";
 const track = (row: Row): Item["track"] => JSON.parse(String(row.track));
 const time = (value: unknown) => value === null ? null : Number(value);
 function receipt(row: Row): Receipt {
@@ -33,12 +36,13 @@ export class Store {
     // Test intake and insert in one statement. A retry can recover the original even after closing.
     const [, existing] = await this.db.batch<Row>([
       this.db.prepare(`INSERT INTO requests(receipt, nonce, track, recipient, message, created, updated)
-        SELECT ?, ?, ?, ?, ?, ?, ? FROM station WHERE open=1 ON CONFLICT(nonce) DO NOTHING`)
+        SELECT ?, ?, ?, ?, ?, ?, ? FROM station WHERE open=1 AND ${room} ON CONFLICT(nonce) DO NOTHING`)
         .bind(randomBytes(24).toString("hex"), nonce, JSON.stringify(data.track), data.recipient, data.message, now, now),
-      this.db.prepare("SELECT receipt, track, recipient, message FROM requests WHERE nonce=?").bind(nonce)
+      this.db.prepare(`SELECT open, receipt, track, recipient, message
+        FROM station LEFT JOIN requests ON nonce=?`).bind(nonce)
     ]);
     const row = existing.results[0];
-    if (!row) throw new InputError("Rádio už neprijíma žiadosti.", 409);
+    if (!row?.receipt) throw new InputError(row?.open ? full : "Rádio už neprijíma žiadosti.", 409);
     const prior = track(row);
     if (row.recipient !== data.recipient || row.message !== data.message ||
         prior.url !== data.track.url || prior.title !== data.track.title || prior.artist !== data.track.artist) {
@@ -113,7 +117,8 @@ export class Store {
     // a stale batch must not execute even when its expected version is off by just one.
     const marker = crypto.randomUUID();
     const guard = " AND (SELECT last_action FROM station)=?";
-    const queries = [this.db.prepare("UPDATE station SET version=version+1,last_action=? WHERE version=?")
+    const capacity = op === "restore" ? ` AND ${room}` : "";
+    const queries = [this.db.prepare("UPDATE station SET version=version+1,last_action=? WHERE version=?" + capacity)
       .bind(marker, version)];
     if (op === "hide") {
       queries.push(this.db.prepare("UPDATE requests SET hidden=1-hidden WHERE id=?" + guard).bind(id, marker));
@@ -136,7 +141,11 @@ export class Store {
         started=CASE ? WHEN 'playing' THEN ? WHEN 'pending' THEN NULL ELSE started END WHERE id=?` + guard)
         .bind(state, now, finished, state, now, id, marker));
     }
-    const [claim] = await this.db.batch(queries);
-    if (!claim.meta.changes) throw conflict;
+    if (op === "restore") queries.push(this.db.prepare("SELECT version FROM station"));
+    const [claim, , station] = await this.db.batch<Row>(queries);
+    if (!claim.meta.changes) {
+      if (op === "restore" && station.results[0].version === version) throw new InputError(full, 409);
+      throw conflict;
+    }
   }
 }
