@@ -30,10 +30,11 @@ Open the [student page](http://127.0.0.1:8787/) and the [studio](http://127.0.0.
 
 ## Running a show
 
-- **Collect requests.** Download a QR code as SVG or JPG from the studio. It points to the student page on the same domain. Pause requests when the queue is full.
+- **Collect requests.** Download a QR code as SVG or JPG from the studio. It points to the student page on the same domain. The studio accepts up to 500 active requests (pending, queued or playing). Finishing, skipping or rejecting a track frees a slot.
 - **Find music.** Search uses YouTube Music with a YouTube fallback through the unofficial [YouTube.js](https://github.com/LuanRT/YouTube.js) library. If search is unavailable, students can paste a Spotify track or YouTube video link, or enter a song manually.
 - **Moderate.** Review the song and dedication separately. Duplicate and explicit-content flags are hints. Presenters can omit a dedication, reject a request, move songs with the arrows or skip a track.
 - **Check status.** The browser remembers up to 25 private request receipts. Status refreshes every 10 seconds while open, and the public list every 30 seconds. Student polling pauses in hidden tabs.
+- **Leave a shared device.** In **Moje žiadosti**, choose **Vymazať históriu z prehliadača** to remove saved links from this browser. The requests and previously shared links remain valid. Presenters can sign out of one device from the header or choose **Odhlásiť všetky zariadenia** below the studio board to sign everyone out.
 
 The public list excludes dedications, recipients, rejected requests and skipped tracks. Private status also omits dedications. The studio can still access requests and dedications stored in D1, even after a presenter hides a dedication.
 

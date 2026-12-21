@@ -1,13 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { AudioLines, Check, ChevronDown, Copy, Heart, ListMusic, LockKeyhole, Radio, Send, X } from "lucide-react";
+import { AudioLines, Check, ChevronDown, Copy, Heart, ListMusic, LockKeyhole, Radio, Send, Trash2, X } from "lucide-react";
 import type { Track } from "../lib/music";
 import { labels, type Broadcast, type Receipt } from "../lib/queue";
 import { when } from "../lib/time";
 import { Header, TrackInfo, errorText, post } from "./ui";
 import { Picker } from "./picker";
 import { Challenge } from "./challenge";
+
+function savedReceipts(): string[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem("radio:ids") || "[]");
+    return saved.filter((id: unknown) => typeof id === "string" && /^[\da-f]{48}$/.test(id)).slice(0, 25);
+  } catch { return []; }
+}
 
 function receiptTime(row: Receipt) {
   if (row.state === "playing") return when(row.started, "since");
@@ -59,7 +66,6 @@ function History({ ids }: { ids: string[] }) {
     return () => { active = false; clearTimeout(timer); document.removeEventListener("visibilitychange", poll); };
   }, [ids]);
   return <>
-    {!ids.length && <p>Tu nájdeš stav pesničiek odoslaných z tohto prehliadača.</p>}
     {error && <p className="error">Stav sa nepodarilo obnoviť. Skúšame znova.</p>}
     {rows.map((row, i) => row ? <div key={ids[i]} className="receipt">
       <TrackInfo track={row.track}/>
@@ -81,6 +87,7 @@ export default function Page() {
   const [recipient, setRecipient] = useState("");
   const [message, setMessage] = useState("");
   const [ids, setIds] = useState<string[]>([]);
+  const [clearError, setClearError] = useState(false);
   const [mode, setMode] = useState<"form" | "sent" | "history">("form");
   const [open, setOpen] = useState(true);
   const [air, setAir] = useState<Broadcast | null>(null);
@@ -93,8 +100,7 @@ export default function Page() {
   const canSend = open || recovering;
   const card = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    let saved: string[] = [];
-    try { saved = JSON.parse(localStorage.getItem("radio:ids") || "[]").filter((id: string) => /^[\da-f]{48}$/.test(id)); } catch {}
+    let saved = savedReceipts();
     const receipt = location.hash.match(/^#stav=([\da-f]{48})$/)?.[1];
     if (receipt) {
       saved = [receipt, ...saved.filter(id => id !== receipt)];
@@ -115,12 +121,33 @@ export default function Page() {
     }
     void refresh();
     const timer = setInterval(refresh, 30000);
+    function onStorage(event: StorageEvent) {
+      if ((event.key === "radio:ids" || event.key === null) && event.newValue === null) {
+        setIds([]);
+        setMode(current => current === "sent" ? "history" : current);
+      }
+    }
+    window.addEventListener("storage", onStorage);
     document.addEventListener("visibilitychange", refresh);
-    return () => { clearInterval(timer); document.removeEventListener("visibilitychange", refresh); };
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("storage", onStorage);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, []);
 
+  function clearHistory() {
+    if (!window.confirm("Vymazať odkazy na žiadosti z tohto prehliadača? Žiadosti v štúdiu zostanú.")) return;
+    try { localStorage.removeItem("radio:ids"); }
+    catch { setClearError(true); return; }
+    setClearError(false);
+    setIds([]);
+    setMode("history");
+  }
+
   function remember(receipt: string) {
-    const next = [receipt, ...ids.filter(id => id !== receipt)].slice(0, 25);
+    // Another tab may have cleared the browser history while the request was in flight.
+    const next = [receipt, ...savedReceipts().filter(id => id !== receipt)].slice(0, 25);
     setIds(next);
     try { localStorage.setItem("radio:ids", JSON.stringify(next)); } catch {}
     setUnconfirmed("");
@@ -167,7 +194,13 @@ export default function Page() {
       <div className="sheet" ref={card}>
         {mode !== "form" && <section>
           <h2 className="inline">{mode === "sent" ? <><Check/>Žiadosť je v štúdiu</> : <><ListMusic/>Moje žiadosti</>}</h2>
-          <History ids={ids}/>
+          {ids.length ? <>
+            <History ids={ids}/>
+            <button type="button" className="textBtn" onClick={clearHistory}>
+              <Trash2 size={16}/>Vymazať históriu z prehliadača
+            </button>
+            {clearError && <p className="error" role="alert">Históriu sa nepodarilo vymazať. Vymaž údaje stránky v nastaveniach prehliadača.</p>}
+          </> : <p>Tu nájdeš stav pesničiek odoslaných z tohto prehliadača.</p>}
           <button className="primary" onClick={() => setMode("form")}>{mode === "sent" ? "Vybrať ďalšiu pesničku" : "Späť na výber"}</button>
         </section>}
         <form hidden={mode !== "form"} onSubmit={send}>

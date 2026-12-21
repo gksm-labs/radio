@@ -1,7 +1,7 @@
 import type { D1Database, RateLimit } from "@cloudflare/workers-types";
 import { z } from "zod";
 import { operations } from "../lib/queue";
-import { authorize, body, cookie, failure, session, verifyToken } from "../lib/security";
+import { authorize, body, cookie, failure, login, logout, verifyToken } from "../lib/security";
 import { InputError, Store } from "../lib/store";
 import { submit } from "../lib/submission";
 import { searchResponse } from "./search";
@@ -15,6 +15,7 @@ type Env = {
   SEARCH_LIMIT: RateLimit;
   REQUEST_LIMIT: RateLimit;
   DEVICE_LIMIT: RateLimit;
+  READ_LIMIT: RateLimit;
 };
 
 const action = z.object({
@@ -39,7 +40,10 @@ async function route(req: Request, env: Env): Promise<Response> {
     await limit(env.SEARCH_LIMIT, address);
     return searchResponse(url.searchParams);
   }
-  if (path === "GET /api/requests") return Response.json(await db.broadcast());
+  if (path === "GET /api/requests") {
+    await limit(env.READ_LIMIT, `broadcast:${address}`);
+    return Response.json(await db.broadcast());
+  }
   if (path === "POST /api/requests") {
     await limit(env.REQUEST_LIMIT, address);
     const device = cookie(req, "radio-device");
@@ -52,20 +56,24 @@ async function route(req: Request, env: Env): Promise<Response> {
     return response;
   }
   if (path === "POST /api/status") {
+    await limit(env.READ_LIMIT, `status:${address}`);
     const result = receipts.safeParse(await body(req));
     if (!result.success) throw new InputError("Neplatný odkaz.");
     return Response.json(await db.status(result.data));
   }
   if (path === "GET /studio/api" || path === "POST /studio/api") {
+    if (req.method === "GET") await limit(env.READ_LIMIT, `studio:${address}`);
     const password = local ? "radio-local" : env.ADMIN_PASSWORD ?? "";
     const data = req.method === "POST" ? await body(req) : null;
     if (typeof data?.password === "string") {
       await limit(env.LOGIN_LIMIT, address);
-      return session(data.password, password, local);
+      return login(env.DB, data.password, password, local);
     }
-    authorize(req, password, local);
+    const sessionId = await authorize(env.DB, req, password, local);
     if (req.method === "POST") {
-      if (data?.op === "logout") return session(null, password, local);
+      if (data?.op === "logout" || data?.op === "logoutAll") {
+        return logout(env.DB, sessionId, data.op === "logoutAll", local);
+      }
       const result = action.safeParse(data);
       if (!result.success) throw new InputError("Neplatná akcia.");
       await db.update(result.data);

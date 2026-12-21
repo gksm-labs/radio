@@ -81,17 +81,44 @@ export default function Studio() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [offline, setOffline] = useState(false);
+  const [suspended, setSuspended] = useState(false);
   const [history, setHistory] = useState(false);
   const [page, setPage] = useState(0);
   const endpoint = history ? `/studio/api?history=${page}` : "/studio/api";
   const [qr, setQr] = useState(false);
   const seq = useRef(0);
+  const mask = useCallback(() => {
+    // Invalidate pending responses as well as the visible snapshot.
+    seq.current++;
+    setData(null);
+    setQr(false);
+  }, []);
+  useEffect(() => {
+    function suspend() { mask(); setSuspended(true); }
+    function visibility() {
+      if (document.hidden) suspend();
+      else setSuspended(false);
+    }
+    function disconnected() { mask(); setOffline(true); }
+    visibility();
+    document.addEventListener("visibilitychange", visibility);
+    window.addEventListener("pagehide", suspend);
+    window.addEventListener("pageshow", visibility);
+    window.addEventListener("offline", disconnected);
+    return () => {
+      document.removeEventListener("visibilitychange", visibility);
+      window.removeEventListener("pagehide", suspend);
+      window.removeEventListener("pageshow", visibility);
+      window.removeEventListener("offline", disconnected);
+    };
+  }, [mask]);
   const refresh = useCallback(async () => {
+    if (document.hidden) return;
     const n = ++seq.current;
     try {
       const res = await fetch(endpoint, { cache: "no-store", signal: AbortSignal.timeout(6000) });
       if (res.status === 401) {
-        if (n === seq.current) { setLocked(true); setData(null); }
+        if (n === seq.current) { mask(); setLocked(true); }
         return;
       }
       if (!res.ok) throw Error();
@@ -100,10 +127,10 @@ export default function Studio() {
         setData(next); setOffline(false); setLocked(false);
         if (page && page * historySize >= next.historyCount) setPage(page - 1);
       }
-    } catch { if (n === seq.current) setOffline(true); }
-  }, [endpoint, page]);
+    } catch { if (n === seq.current) { mask(); setOffline(true); } }
+  }, [endpoint, page, mask]);
   useEffect(() => {
-    if (busy || locked) return;
+    if (busy || locked || suspended) return;
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     async function loop() {
@@ -112,19 +139,21 @@ export default function Studio() {
     }
     void loop();
     return () => { active = false; clearTimeout(timer); };
-  }, [busy, locked, refresh]);
-  async function send(payload: { password: string } | { op: Operation | "logout"; id?: number; version?: number }) {
+  }, [busy, locked, suspended, refresh]);
+  async function send(payload: { password: string } | { op: Operation | "logout" | "logoutAll"; id?: number; version?: number }) {
     if (busy) return;
-    seq.current++;
+    const n = ++seq.current;
     setBusy(true);
     setError("");
     try {
       const result = await post(endpoint, payload);
       if ("password" in payload) setLocked(false);
-      else if (payload.op === "logout") { setLocked(true); setData(null); setQr(false); }
-      else setData(result);
+      else if (payload.op === "logout" || payload.op === "logoutAll") { mask(); setLocked(true); }
+      else if (n === seq.current && !document.hidden) setData(result);
     } catch (e) {
-      if ((e as { status?: number }).status === 401 && !("password" in payload)) { setLocked(true); setData(null); }
+      const status = (e as { status?: number }).status;
+      if (status === 401 && !("password" in payload)) { mask(); setLocked(true); }
+      else if (!status || status >= 500) { mask(); setOffline(true); }
       setError(errorText(e));
     }
     finally { setBusy(false); }
@@ -159,9 +188,8 @@ export default function Studio() {
           <button className="control" disabled={busy} onClick={() => action(data.open ? "close" : "open")}>{data.open ? "Pozastaviť" : "Otvoriť"}</button>
         </div>
       </div>
-      {offline && <div className="notice">Spojenie vypadlo. Poradie nemusí byť aktuálne. Obnovujem…</div>}
       {error && <div className="line error" role="alert">{error}<button onClick={() => setError("")} aria-label="Zavrieť"><X/></button></div>}
-      <fieldset disabled={busy || offline} className="columns">
+      <fieldset disabled={busy} className="columns">
         <section>
           <div className="tabs">
             <button aria-pressed={!history} onClick={() => setHistory(false)}>Na schválenie ({pending.length})</button>
@@ -185,6 +213,11 @@ export default function Studio() {
           {ready.length ? ready.map(row) : <p>Tu nájdeš schválené pesničky.</p>}
         </section>
       </fieldset>
+      <button className="textBtn" disabled={busy} onClick={() => {
+        if (window.confirm("Odhlásiť všetky zariadenia zo štúdia vrátane tohto? Všetci moderátori sa budú musieť znova prihlásiť.")) {
+          void send({op:"logoutAll"});
+        }
+      }}><LogOut size={16}/>Odhlásiť všetky zariadenia</button>
       {qr && <QrDialog close={() => setQr(false)}/>}
     </main>}
   </div>;

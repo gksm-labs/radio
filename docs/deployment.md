@@ -43,7 +43,9 @@ Fill in the ignored `.env.deploy` file. Environment variables take precedence ov
 | `NEXT_PUBLIC_TURNSTILE_SITE_KEY` | Public site key for the widget | Browser, embedded at build time |
 | `TURNSTILE_SECRET_KEY` | Secret key for the same widget | Worker secret |
 
-For CI, supply these variables through the deployment environment, along with `CLOUDFLARE_ACCOUNT_ID` and a `CLOUDFLARE_API_TOKEN` with Workers Scripts and D1 edit permissions. Set the intended database ID in the deployment checkout before running the script. Keep the API token out of public build variables.
+For CI, supply these variables only in a trusted deployment job, along with `CLOUDFLARE_ACCOUNT_ID` and a `CLOUDFLARE_API_TOKEN` with Workers Scripts and D1 edit permissions. Set the intended database ID in the deployment checkout before running the script. Never expose deployment credentials to pull request jobs.
+
+The deployment script passes the public site key to the build and forwards Cloudflare credentials only to remote migration and publication commands. Tests, type checks, the static build and the dry run inherit a limited set of environment variables. Keep secrets out of `.env`, `.env.local` and other files that build tools can load independently.
 
 ## 3. Check and deploy
 
@@ -65,4 +67,10 @@ For a custom domain, use **Workers & Pages → your Worker → Settings → Doma
 
 Scan the code with a phone. Submit a sample request, approve it and mark it as playing. Confirm that the public list shows the track without the dedication. If verification fails, check the exact hostname and that both keys belong to the same widget.
 
-Studio sessions use a signed HttpOnly cookie valid for 12 hours. Redeploying with a new password invalidates existing sessions. Login, search and submission rate limits are configured in `wrangler.jsonc` and counted per Cloudflare location. Requests and dedications remain in D1 until removed; agree on access and retention with your school before collecting real messages.
+## Security and operations
+
+- **Studio sessions.** Migration `0002_studio_sessions.sql` adds a session table. Presenters must sign in again after the first upgrade. The signed HttpOnly cookie still lasts 12 hours. Signing out removes the session from D1; **Odhlásiť všetky zariadenia** revokes all current sessions, including your own. If someone knows the password, rotate it and redeploy. Expired session records are cleaned up on login.
+- **Request data.** There is no automatic expiration of songs or dedications. The 500-request limit applies only to active requests. Existing records are preserved during upgrades; a station over capacity can still moderate the queue. Hiding a dedication does not erase it. Restrict studio access to trusted presenters.
+- **Rate limits.** `wrangler.jsonc` defines login, search, submission and read limits per Cloudflare location. The public feed, private status and studio each have their own budget of 3,000 reads per minute per IP to accommodate shared school networks. Tune this using observed traffic and D1 usage.
+- **Browser security.** Use the Bun scripts to build. Each build adds hashes of the exported Next.js scripts to `out/_headers`. Keep this file and the HTML from the same build. Avoid transformations that rewrite inline scripts after the build. If you change music providers or Turnstile settings, verify the content security policy in `public/_headers` and rerun `bun run test:browser`.
+- **HTTPS and HSTS.** For a custom domain, verify the certificate, HTTPS redirects and renewal on every affected hostname. Then enable HTTP Strict Transport Security in Cloudflare's **SSL/TLS → Edge Certificates** settings for the intended scope. Start with a short `max-age`; leave subdomains and preloading disabled unless the whole domain is ready for HTTPS. Verify the response header on the production HTTPS site.

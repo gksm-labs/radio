@@ -1,5 +1,6 @@
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { Buffer } from "node:buffer";
+import type { D1Database } from "@cloudflare/workers-types";
 import { InputError } from "./store";
 
 const sessionHours = 12;
@@ -15,28 +16,42 @@ export function cookie(req: Request, name: string) {
     .find(pair => pair.startsWith(`${name}=`))?.slice(name.length + 1) ?? "";
 }
 
-// Stateless session: changing ADMIN_PASSWORD invalidates every existing cookie.
-export function session(input: string | null, password: string, local: boolean) {
-  let value = "";
-  if (input !== null) {
-    if (!password || (!local && password.trim().length < 12)) throw new InputError("Správca musí nastaviť ADMIN_PASSWORD (aspoň 12 znakov).", 503);
-    if (!equal(sign(password, "pass:" + input), sign(password, "pass:" + password))) throw new InputError("Nesprávne heslo.", 401);
-    const body = `${Date.now() + sessionHours * 3_600_000}.${randomBytes(16).toString("hex")}`;
-    value = `${body}.${sign(password, body)}`;
-  }
+function sessionCookie(value: string, local: boolean) {
   const maxAge = value ? sessionHours * 3600 : 0;
   return Response.json({ok:true}, {headers:{
     "Set-Cookie": `studio=${value}; Path=/studio; Max-Age=${maxAge}; HttpOnly; SameSite=Strict${local ? "" : "; Secure"}`
   }});
 }
 
-export function authorize(req: Request, password: string, local: boolean) {
+export async function login(db: D1Database, input: string, password: string, local: boolean) {
+  if (!password || (!local && password.trim().length < 12)) throw new InputError("Správca musí nastaviť ADMIN_PASSWORD (aspoň 12 znakov).", 503);
+  if (!equal(sign(password, "pass:" + input), sign(password, "pass:" + password))) throw new InputError("Nesprávne heslo.", 401);
+  const now = Date.now();
+  const expires = now + sessionHours * 3_600_000;
+  const id = randomBytes(16).toString("hex");
+  await db.batch([
+    db.prepare("DELETE FROM studio_sessions WHERE expires <= ?").bind(now),
+    db.prepare("INSERT INTO studio_sessions(id,expires) VALUES (?,?)").bind(id, expires)
+  ]);
+  const body = `${expires}.${id}`;
+  return sessionCookie(`${body}.${sign(password, body)}`, local);
+}
+
+export async function authorize(db: D1Database, req: Request, password: string, local: boolean) {
   const value = cookie(req, "studio");
   const [expires, nonce, mac] = value.split(".");
   if (!password || (!local && password.trim().length < 12) || !/^\d{13}\.[a-f0-9]{32}\.[a-f0-9]{64}$/.test(value) ||
-      Number(expires) <= Date.now() || !equal(mac, sign(password, `${expires}.${nonce}`))) {
+      Number(expires) <= Date.now() || !equal(mac, sign(password, `${expires}.${nonce}`)) ||
+      !await db.prepare("SELECT 1 FROM studio_sessions WHERE id=? AND expires=?").bind(nonce, Number(expires)).first()) {
     throw new InputError("Prihlás sa do štúdia.", 401);
   }
+  return nonce;
+}
+
+export async function logout(db: D1Database, id: string, all: boolean, local: boolean) {
+  if (all) await db.prepare("DELETE FROM studio_sessions").run();
+  else await db.prepare("DELETE FROM studio_sessions WHERE id=?").bind(id).run();
+  return sessionCookie("", local);
 }
 
 export async function verifyToken(token: string, host: string, secret: string, local = false) {

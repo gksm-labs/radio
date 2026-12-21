@@ -6,4 +6,4 @@ Use **Security → Report a vulnerability** on [GitHub](https://github.com/gksm-
 
 Include the affected commit or deployment, the impact and steps to reproduce using a local installation and fictional data. Remove passwords, tokens, cookies, receipt IDs, names and dedications from logs and screenshots. If the problem affects a separately hosted school instance, notify its operator privately as well.
 
-If credentials were exposed, rotate them with the relevant provider. For the studio password, change `ADMIN_PASSWORD` and [redeploy](docs/deployment.md) to invalidate existing sessions.
+If credentials were exposed, rotate them with the relevant provider. For a lost studio device, choose **Odhlásiť všetky zariadenia** in the studio to revoke all current sessions. If the studio password was exposed, also change `ADMIN_PASSWORD` and [redeploy](docs/deployment.md).

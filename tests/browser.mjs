@@ -15,9 +15,22 @@ async function capture(page, name) {
 try {
   const phone = await browser.newPage({ viewport: { width: 375, height: 812 } });
   const studio = await browser.newPage({ viewport: { width: 1360, height: 900 } });
-  for (const p of [phone, studio]) p.setDefaultTimeout(15000);
-  const [a] = await Promise.all([phone.goto(origin), studio.goto(origin + "/studio")]);
+  const policyErrors = [];
+  for (const p of [phone, studio]) {
+    p.setDefaultTimeout(15000);
+    p.on("console", message => {
+      if (message.type() === "error" && /Content Security Policy/i.test(message.text())) policyErrors.push(message.text());
+    });
+  }
+  const [a,b] = await Promise.all([phone.goto(origin), studio.goto(origin + "/studio")]);
   assert.equal(a.status(), 200);
+  for (const response of [a,b]) {
+    const policy = response.headers()["content-security-policy"] ?? "";
+    assert.match(policy, /script-src [^;]*'sha256-/);
+    assert.doesNotMatch(policy, /script-src [^;]*'unsafe-(?:inline|eval)'/);
+    assert.match(policy, /frame-ancestors 'none'/);
+    assert.match(response.headers()["permissions-policy"] ?? "", /microphone=\(\)/);
+  }
   await phone.getByRole("heading", { name: "Vianoce na gympli" }).waitFor();
   await phone.emulateMedia({ reducedMotion: "reduce" });
   assert.equal(await phone.locator(".hero").evaluate(el => el.getAnimations({subtree:true}).length), 0);
@@ -120,12 +133,23 @@ try {
   const publicText = await phone.locator(".onair").innerText();
   assert.ok(!publicText.includes("Zdravíme školu!") && !publicText.includes("4. B"), "dedications stay private");
   assert.equal(await phone.getByText("Invalid Date").count(), 0);
+  const clear = phone.getByRole("button", {name:"Vymazať históriu z prehliadača"});
+  phone.once("dialog", dialog => dialog.dismiss());
+  await clear.click();
+  await phone.locator(".receipt").waitFor();
+  phone.once("dialog", dialog => dialog.accept());
+  await clear.click();
+  await phone.locator(".receipt").waitFor({state:"detached"});
+  await phone.reload();
+  await phone.getByRole("button",{name:"Moje žiadosti"}).click();
+  await phone.getByText(/Tu nájdeš stav/).waitFor();
   await studio.getByRole("button", { name: /História/ }).click();
   await studio.getByText("Test rádia 2").waitFor();
   assert.equal(await studio.locator(".entry.played .stamp").innerText(), finished);
   await capture(phone, "radio-played-375");
   await capture(studio, "radio-studio-history");
-  const listener = await browser.newPage({ viewport: { width: 1366, height: 900 } });
+  const listenerContext = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const listener = await listenerContext.newPage();
   await listener.goto(origin);
   await listener.locator(".recent").getByText("Test rádia 2").waitFor();
   assert.equal(await listener.locator(".recent .stamp").innerText(), finished);
@@ -144,7 +168,21 @@ try {
   await studio.getByText("Last Christmas").waitFor();
   assert.equal(await spotify.getAttribute("href"), trackUrl, "use the exact Spotify track when available");
   await listener.getByRole("button", {name:"Vybrať ďalšiu pesničku"}).click();
+  const secondTab = await listener.context().newPage();
+  await secondTab.goto(origin);
+  await secondTab.getByRole("button",{name:"Moje žiadosti"}).click();
+  await secondTab.locator(".receipt").waitFor();
+  await listener.route("**/api/requests", async route => {
+    if (route.request().method() !== "POST") return route.continue();
+    const saved = await route.fetch();
+    secondTab.once("dialog", dialog => dialog.accept());
+    await secondTab.getByRole("button", {name:"Vymazať históriu z prehliadača"}).click();
+    await secondTab.locator(".receipt").waitFor({state:"detached"});
+    await route.fulfill({response:saved});
+  });
   await sendLink("https://music.youtube.com/watch?v=jNQXAC9IVRw", "A/B & C");
+  const savedReceipts = await listener.evaluate(() => JSON.parse(localStorage.getItem("radio:ids")).length);
+  await secondTab.close();
   const music = studio.getByRole("article").filter({hasText:"A/B & C"});
   await music.getByRole("link", {name:"Otvoriť YouTube Music"}).waitFor();
   assert.equal(await music.getByRole("link", {name:"Prehrať cez Spotify"}).getAttribute("href"),
@@ -161,13 +199,44 @@ try {
   assert.equal(await direct.getByRole("link", {name:"Dohľadať na YouTube"}).getAttribute("href"),
     "https://www.youtube.com/results?search_query=Last+Christmas");
   await mobileStudio.close();
+  const other = await browser.newPage();
+  await other.goto(origin + "/studio");
+  await other.getByLabel("Heslo").fill("radio-local");
+  await other.getByRole("button",{name:"Prihlásiť sa"}).click();
+  await other.getByText("Príjem otvorený").waitFor();
+  await other.getByRole("button",{name:/História/}).click();
+  await other.getByText("Zdravíme školu!").waitFor();
+  await other.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pagehide")));
+  await other.locator(".board").waitFor({state:"detached"});
+  const revalidated = other.waitForResponse(r => r.url().includes("/studio/api") && r.ok());
+  await other.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow")));
+  await revalidated;
+  await other.getByText("Zdravíme školu!").waitFor();
+  await other.context().setOffline(true);
+  await other.getByText(/spojenie so štúdiom/).waitFor();
+  const offlineDedications = await other.getByText("Zdravíme školu!").count();
+  const all = studio.getByRole("button",{name:"Odhlásiť všetky zariadenia"});
+  studio.once("dialog", dialog => dialog.dismiss());
+  await all.click();
+  await studio.getByText("Príjem otvorený").waitFor();
+  studio.once("dialog", dialog => dialog.accept());
+  await all.click();
+  await studio.getByLabel("Heslo").waitFor();
+  await other.context().setOffline(false);
+  await other.getByLabel("Heslo").waitFor();
+  await other.close();
+  await studio.getByLabel("Heslo").fill("radio-local");
+  await studio.getByRole("button",{name:"Prihlásiť sa"}).click();
+  await studio.getByText("Príjem otvorený").waitFor();
   await studio.getByRole("button", { name: "Odhlásiť sa" }).click();
   await studio.getByLabel("Heslo").waitFor();
   assert.equal(await studio.getByText("Test rádia 2").count(), 0);
   await studio.reload();
   await studio.getByLabel("Heslo").waitFor();
   for (const p of [phone, studio, listener]) assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-  console.log("OK: SVG and JPG QR scans, submission, login, moderation, public and private air times, dedication privacy, logout");
+  assert.deepEqual(policyErrors, []);
+  assert.deepEqual({savedReceipts,offlineDedications},{savedReceipts:1,offlineDedications:0});
+  console.log("OK: CSP, QR scans, submission, login, moderation, air times, dedication privacy, local history clearing and logout across devices");
 } finally {
   await browser.close();
 }
