@@ -1,5 +1,5 @@
 // Run with bun run test:browser.
-import { chromium } from "playwright-core";
+import { chromium, devices } from "playwright-core";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { readFile } from "node:fs/promises";
@@ -149,6 +149,18 @@ try {
   await music.getByRole("link", {name:"Otvoriť YouTube Music"}).waitFor();
   assert.equal(await music.getByRole("link", {name:"Prehrať cez Spotify"}).getAttribute("href"),
     "https://open.spotify.com/search/A%2FB%20%26%20C");
+  const mobileStudio = await browser.newPage({
+    ...devices["iPhone 13"], storageState: await studio.context().storageState()
+  });
+  await mobileStudio.goto(origin + "/studio");
+  const mobileSong = mobileStudio.getByRole("article").filter({hasText:"A/B & C"});
+  assert.equal(await mobileSong.getByRole("link", {name:"Prehrať cez Spotify"}).getAttribute("href"),
+    "https://open.spotify.com/search/all/A%2FB%20%26%20C");
+  const direct = mobileStudio.getByRole("article").filter({hasText:"Last Christmas"});
+  assert.equal(await direct.getByRole("link", {name:"Prehrať cez Spotify"}).getAttribute("href"), trackUrl);
+  assert.equal(await direct.getByRole("link", {name:"Dohľadať na YouTube"}).getAttribute("href"),
+    "https://www.youtube.com/results?search_query=Last+Christmas");
+  await mobileStudio.close();
   await studio.getByRole("button", { name: "Odhlásiť sa" }).click();
   await studio.getByLabel("Heslo").waitFor();
   assert.equal(await studio.getByText("Test rádia 2").count(), 0);

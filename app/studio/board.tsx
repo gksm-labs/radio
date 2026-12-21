@@ -13,13 +13,16 @@ function Source({ item }: { item: Item }) {
   const youtube = key.startsWith("yt:") && source === "YouTube Music";
   const spotify = source === "Spotify";
   const query = [artist, title].filter(Boolean).join(" ");
+  // Spotify's mobile web player redirects desktop search links to /search/recent.
+  const searchPath = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ? "search/all" : "search";
+  const youtubeUrl = !spotify && url;
   return <div className="source">
-    {!spotify && <a href={url || `https://www.youtube.com/results?${new URLSearchParams({search_query: query})}`}
+    <a href={youtubeUrl || `https://www.youtube.com/results?${new URLSearchParams({search_query: query})}`}
       target="_blank" rel="noopener noreferrer">
-      {url ? `Otvoriť ${source}` : "Dohľadať na YouTube"}<ExternalLink size={15}/>
-    </a>}
+      {youtubeUrl ? `Otvoriť ${source}` : "Dohľadať na YouTube"}<ExternalLink size={15}/>
+    </a>
     {youtube && <a target="_blank" rel="noopener noreferrer" href={`https://www.youtube.com/watch?v=${key.slice(3)}`}>YouTube<ExternalLink size={15}/></a>}
-    <a href={spotify ? url : `https://open.spotify.com/search/${encodeURIComponent(query)}`}
+    <a href={spotify ? url : `https://open.spotify.com/${searchPath}/${encodeURIComponent(query)}`}
       title={spotify ? "Otvoriť skladbu na Spotify" : "Vyhľadať skladbu na Spotify"}
       target="_blank" rel="noopener noreferrer">
       Prehrať cez Spotify<ExternalLink size={15}/>
