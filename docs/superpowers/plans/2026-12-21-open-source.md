@@ -36,4 +36,4 @@ English for contributors; Slovak for students and presenters. EUPL-1.2 for proje
 
 ### Task 3: GitHub
 
-- [ ] Apply the approved description and relevant topics via `gh repo edit gksm-labs/radio`. Verify description, topics and private visibility via `gh repo view`.
+- [x] Apply the approved description and relevant topics via `gh repo edit gksm-labs/radio`. Verify description, topics and private visibility via `gh repo view`.
