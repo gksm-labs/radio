@@ -23,7 +23,7 @@ Open the [student page](http://127.0.0.1:8787/) and the [studio](http://127.0.0.
 
 1. **Student:** Choose **Zadať ručne** (enter manually), fill in the title and artist, then select **Poslať do rádia** (send). **Pridať venovanie** adds an optional dedication.
 2. **Presenter:** Sign in with **Prihlásiť sa**. Review the request, choose **Schváliť** (approve) and then **Označiť ako hrajúcu** (mark as playing).
-3. **Student:** Open **Moje žiadosti** (my requests) to check the status. The public **Vo vysielaní** section shows the current track and up to five recently played songs.
+3. **Student:** The status view opens automatically after submission. If you closed it with **Zavrieť**, reopen it with **Moje žiadosti** (my requests). The public **Vo vysielaní** section shows the current track and up to five recently played songs.
 4. **Presenter:** Select **Označiť ako odohrané** when the song ends. This moves the track into the studio history.
 
 **Playback is manual.** The studio opens a track or search in Spotify or YouTube. Its buttons update the queue and broadcast history; the presenter starts and stops the audio in the external player.

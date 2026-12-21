@@ -3,7 +3,7 @@ name: Bug report
 about: Describe a problem with requests, the studio or deployment
 ---
 
-<!-- For security issues, follow SECURITY.md instead. Use fictional data and remove credentials, cookies and receipt IDs. -->
+<!-- For security issues, follow SECURITY.md instead. Use fictional data. Remove credentials, cookies, database and account IDs, receipts and real student information from text and screenshots. -->
 
 ## What happened?
 

@@ -29,8 +29,10 @@ The top-level `name` is the Worker name. Change it before deploying if another W
 
 Create a **Managed** widget in [Cloudflare Turnstile](https://dash.cloudflare.com/?to=/:account/turnstile). Allow your Worker hostname, for example `radio-gympel.<your-subdomain>.workers.dev`, plus any custom hostname. Enter hostnames without a scheme or path.
 
+Keep your existing `.env.deploy` when upgrading. To create it only if missing, run:
+
 ```sh
-cp .env.example .env.deploy
+test -e .env.deploy || cp .env.example .env.deploy
 ```
 
 Fill in the ignored `.env.deploy` file. Environment variables take precedence over the file.
