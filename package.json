@@ -17,7 +17,7 @@
   },
   "scripts": {
     "dev": "bun run cf:dev",
-    "build": "next build",
+    "build": "node scripts/cloudflare.mjs build",
     "start": "bun run cf:dev",
     "cf:dev": "node scripts/cloudflare.mjs dev",
     "cf:check": "node scripts/cloudflare.mjs check",
