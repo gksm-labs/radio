@@ -4,7 +4,7 @@
 
 Students scan a QR code, request a song and add a dedication from their phone. Presenters review requests in a shared studio, arrange the queue and let everyone know what's playing.
 
-Built by [GKŠM Labs](https://labs.gksm.sk/en) for [Gymnázium Karola Štúra](https://gymmo.edupage.org/) in Modra, Slovakia. The student and presenter interfaces are in **Slovak**. Students don't need an account.
+The interface is in **Slovak**. Students don't need an account.
 
 [Run locally](#run-locally) · [Deploy to Cloudflare](docs/deployment.md) · [Contribute](CONTRIBUTING.md) · [Security](SECURITY.md) · [EUPL-1.2](LICENSE)
 
@@ -43,8 +43,6 @@ The public list excludes dedications, recipients, rejected requests and skipped 
 
 For development commands, browser tests and the code map, see [Contributing](CONTRIBUTING.md). Please [report security issues privately](SECURITY.md).
 
-## License and credits
+## License
 
-The project code is licensed under the [European Union Public Licence, version 1.2](LICENSE) (`EUPL-1.2`).
-
-The [school logo](public/gksm.webp) comes from [GKŠM's EduPage](https://gymmo.edupage.org/). The code license does not grant permission to reuse the school's branding. Replace the logo and school references for your own station. [Space Grotesk](https://fontsource.org/fonts/space-grotesk) is served locally via Fontsource under the SIL Open Font License 1.1. Third-party dependencies retain their own licenses.
+The code is licensed under the [EUPL-1.2](LICENSE).

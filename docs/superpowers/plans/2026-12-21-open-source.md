@@ -19,7 +19,7 @@ English for contributors; Slovak for students and presenters. EUPL-1.2 for proje
 - A fresh checkout must work without Cloudflare credentials.
 - A placeholder D1 ID must stop production deployment.
 - An existing installation needs instructions for reusing its database.
-- Code licensing must not grant rights to the school logo.
+- The README and package metadata should identify the same code license.
 - Public issue reports should omit private student and deployment data.
 
 ### Task 1: Portable setup
@@ -30,7 +30,7 @@ English for contributors; Slovak for students and presenters. EUPL-1.2 for proje
 
 ### Task 2: Contributor experience
 
-- [x] Add `LICENSE` from SPDX EUPL-1.2, `package.json` metadata and separate logo attribution in `README.md`. Compare the license against its source.
+- [x] Add `LICENSE` from SPDX EUPL-1.2, `package.json` metadata and a license link in `README.md`. Compare the license against its source.
 - [x] Write `README.md`, `docs/deployment.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md` and `.github/pull_request_template.md`. Cover existing D1 reuse and private reporting.
 - [x] Translate remaining Slovak prose in `docs/superpowers/`. Check relative links, commands, privacy guidance and `git diff --check`. Commit the documentation.
 

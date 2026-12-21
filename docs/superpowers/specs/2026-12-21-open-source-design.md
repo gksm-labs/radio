@@ -1,6 +1,6 @@
 # Preparing Rádio Gympel for open source
 
-Make the repository useful to a school or contributor outside GKŠM. A reader should understand what the project does, try both roles locally without a Cloudflare account, and deploy to their own infrastructure.
+A reader should understand what the project does, try both roles locally without a Cloudflare account, and deploy to their own infrastructure.
 
 ## Approaches
 
@@ -9,8 +9,8 @@ An English-only product would change the experience for students. A bilingual pr
 ## Scope
 
 - Write an English README with a quick start and links to setup, deployment, contribution and security reporting instructions. Translate development notes, script diagnostics and configuration guidance. Provide GitHub issue and pull request templates.
-- Include the English EUPL-1.2 text and package metadata. Credit third-party assets separately, particularly the school logo. Do not imply permission to reuse school branding.
+- Include the English EUPL-1.2 text and package metadata. Link to the license from the README.
 - Make the checked-in D1 setup generic and document how to supply an installation's own database ID, including the upgrade step for the current maintainer. Check for accidentally tracked credentials and verify the local and dry-run workflows.
 - Set an English GitHub description and relevant topics. Leave publication and production deployment to the maintainer.
 
-Proposed GitHub description: **A school radio request app built for GKŠM in Modra, Slovakia. Students request songs and send dedications; presenters moderate a live queue on Cloudflare Workers and D1.**
+GitHub description: **Song requests and dedications for school radio, with a live queue for presenters.**

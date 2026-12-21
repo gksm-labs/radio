@@ -1,6 +1,6 @@
 # Rádio Gympel
 
-GKŠM students request songs on their phones without an account. Presenters review requests and play the songs in order over the school PA. Omit the date from the header.
+Students request songs on their phones without an account. Presenters review requests and play the songs in order over the school PA. Omit the date from the header.
 
 ## Music search
 
@@ -16,4 +16,4 @@ Provide a password-protected dashboard, visitor QR code and intake switch. Queue
 
 ## Visual design
 
-Use Space Grotesk, the school logo, an illustrated radio, a bold heading and a wave. Colors: cobalt `#244AD7`, amber `#FFBA00`, ink `#091B45`, ice `#F4F8FF` and white. Use a single column on phones and place the picker beside the illustration on larger screens. Prioritize queue readability in the studio.
+Use Space Grotesk, an illustrated radio, a bold heading and a wave. Colors: cobalt `#244AD7`, amber `#FFBA00`, ink `#091B45`, ice `#F4F8FF` and white. Use a single column on phones and place the picker beside the illustration on larger screens. Prioritize queue readability in the studio.

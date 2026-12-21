@@ -23,7 +23,7 @@ bun run db:create
 
 In [wrangler.jsonc](../wrangler.jsonc), find the `d1_databases` entry with `binding` set to `DB`. Set `database_name` to the database name and replace the zero `database_id` with its UUID. Keep the file valid JSON without comments: the deployment script parses it directly. Keep these installation-specific changes out of upstream pull requests.
 
-The top-level `name` is the Worker name. Change it before deploying if another Worker in your account already uses `radio-gympel`. For a school fork, also replace `public/gksm.webp` and adjust the branding in `app/layout.tsx`, `app/ui.tsx`, `app/page.tsx` and `app/studio/qr-dialog.tsx`.
+The top-level `name` is the Worker name. Change it before deploying if another Worker in your account already uses `radio-gympel`.
 
 ## 2. Configure Turnstile and the studio
 
