@@ -46,15 +46,15 @@ async function local(browser) {
     server.stdout.pipe(process.stdout);
     try {
       await new Promise((resolve, reject) => {
-        const timer = setTimeout(() => reject(Error("Wrangler sa nespustil včas.")), 30000);
+          const timer = setTimeout(() => reject(Error("Wrangler did not start within 30 seconds.")), 30000);
         server.stdout.on("data", chunk => {
           if (/Ready on http/i.test(String(chunk))) { clearTimeout(timer); resolve(); }
         });
-        server.once("exit", () => { clearTimeout(timer); reject(Error("Wrangler skončil pred štartom.")); });
+          server.once("exit", () => { clearTimeout(timer); reject(Error("Wrangler exited before it was ready.")); });
       });
       const test = spawn(process.execPath, ["tests/browser.mjs"], {stdio:"inherit"});
       const [code] = await once(test, "exit");
-      if (code !== 0) throw new Error("Test v Chrome zlyhal.");
+      if (code !== 0) throw new Error("The Chrome browser test failed.");
     } finally {
       server.kill();
       await exit;
@@ -65,7 +65,7 @@ async function local(browser) {
 }
 
 async function main(mode) {
-  if (!["check","deploy","dev","browser"].includes(mode)) throw new Error("Neznámy režim.");
+  if (!["check","deploy","dev","browser"].includes(mode)) throw new Error("Expected one of: check, deploy, dev, browser.");
   const production = mode === "deploy" ? credentials() : null;
   if (production || mode === "check") {
     run(["--import", "tsx", "--test", "tests/*.test.ts"]);
