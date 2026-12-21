@@ -95,6 +95,9 @@ try {
   assert.equal((await (await studio.request.get(origin + "/studio/api")).json()).items.length, 1);
   await studio.getByRole("button", { name: "Otvoriť", exact:true }).click();
   await studio.getByText("Zdravíme školu!").first().waitFor();
+  const spotify = studio.getByRole("link", {name: "Prehrať cez Spotify"});
+  assert.ok(await spotify.isVisible(), "studio should offer Spotify for manual requests");
+  assert.equal(decodeURIComponent(await spotify.getAttribute("href")), "https://open.spotify.com/search/Gympel Test rádia 2");
   await studio.getByRole("button", { name: "Schváliť", exact: true }).first().click();
   await studio.getByRole("button", { name: "Označiť ako hrajúcu" }).first().click();
   await phone.locator(".receipt").getByText("Práve hrá", { exact: true }).waitFor();
@@ -128,6 +131,24 @@ try {
   assert.equal(await listener.locator(".recent .stamp").innerText(), finished);
   assert.doesNotMatch(await listener.locator("body").innerText(), /Zdravíme školu!|4\. B/);
   await capture(listener, "radio-played-1366");
+  async function sendLink(url, title) {
+    await listener.getByRole("searchbox").fill(url);
+    await listener.getByText("Zadať ručne").click();
+    await listener.getByLabel("Názov pesničky").fill(title);
+    await listener.getByRole("button", {name: "Poslať do rádia"}).click();
+    await listener.getByText("Žiadosť je v štúdiu").waitFor();
+  }
+  const trackUrl = "https://open.spotify.com/track/2FRnf9qhLbvw8fu4IBXx78";
+  await sendLink(`${trackUrl}?si=share`, "Last Christmas");
+  await studio.getByRole("button", {name: /Na schválenie/}).click();
+  await studio.getByText("Last Christmas").waitFor();
+  assert.equal(await spotify.getAttribute("href"), trackUrl, "use the exact Spotify track when available");
+  await listener.getByRole("button", {name:"Vybrať ďalšiu pesničku"}).click();
+  await sendLink("https://music.youtube.com/watch?v=jNQXAC9IVRw", "A/B & C");
+  const music = studio.getByRole("article").filter({hasText:"A/B & C"});
+  await music.getByRole("link", {name:"Otvoriť YouTube Music"}).waitFor();
+  assert.equal(await music.getByRole("link", {name:"Prehrať cez Spotify"}).getAttribute("href"),
+    "https://open.spotify.com/search/A%2FB%20%26%20C");
   await studio.getByRole("button", { name: "Odhlásiť sa" }).click();
   await studio.getByLabel("Heslo").waitFor();
   assert.equal(await studio.getByText("Test rádia 2").count(), 0);

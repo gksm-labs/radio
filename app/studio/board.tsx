@@ -11,12 +11,19 @@ import "./studio.css";
 function Source({ item }: { item: Item }) {
   const { url, title, artist, source, key } = item.track;
   const youtube = key.startsWith("yt:") && source === "YouTube Music";
+  const spotify = source === "Spotify";
+  const query = [artist, title].filter(Boolean).join(" ");
   return <div className="source">
-    <a href={url || `https://www.youtube.com/results?${new URLSearchParams({search_query: `${artist} ${title}`})}`}
+    {!spotify && <a href={url || `https://www.youtube.com/results?${new URLSearchParams({search_query: query})}`}
       target="_blank" rel="noopener noreferrer">
       {url ? `Otvoriť ${source}` : "Dohľadať na YouTube"}<ExternalLink size={15}/>
-    </a>
+    </a>}
     {youtube && <a target="_blank" rel="noopener noreferrer" href={`https://www.youtube.com/watch?v=${key.slice(3)}`}>YouTube<ExternalLink size={15}/></a>}
+    <a href={spotify ? url : `https://open.spotify.com/search/${encodeURIComponent(query)}`}
+      title={spotify ? "Otvoriť skladbu na Spotify" : "Vyhľadať skladbu na Spotify"}
+      target="_blank" rel="noopener noreferrer">
+      Prehrať cez Spotify<ExternalLink size={15}/>
+    </a>
   </div>;
 }
 
