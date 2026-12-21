@@ -1,12 +1,12 @@
-# Rádio Gympel na Cloudflare
+# Rádio Gympel on Cloudflare
 
-Schválený variant: Cloudflare ako hlavná verzia. Zachovať stránky `/` a `/studio`, ich funkcie a súkromie venovaní. Next.js vyexportuje statické súbory, Worker obslúži pôvodné API, D1 uloží žiadosti, stav aj časy. Na lokálny vývoj použiť Wrangler a oddelenú lokálnu D1. Produkčná D1 začne prázdna, súbor `data/radio.sqlite` sa nemení.
+Use Cloudflare as the primary platform. Preserve `/`, `/studio`, their features and the privacy of dedications. Next.js exports static assets, the Worker serves the existing API and D1 stores requests, state and timestamps. Use Wrangler with a separate local D1 for development. Production starts with an empty database; leave `data/radio.sqlite` untouched.
 
-## Prístupy
+## Approaches
 
-- Jeden natívny Worker s D1 (zvolené): rovnaká logika lokálne a v produkcii, statické stránky nevyžadujú beh servera. Treba nahradiť synchrónne SQLite transakcie.
-- Súbežné udržiavanie Node servera aj Workeru by zachovalo pôvodný spôsob štartu, ale pridalo by druhú implementáciu a testovanie.
+- **One native Worker with D1 (chosen):** Share logic between local and production environments and serve the pages without a running Next.js server. Replace synchronous SQLite transactions.
+- Maintaining both a Node.js server and a Worker would preserve the original startup workflow at the cost of a second implementation and test path.
 
-## Nasadenie
+## Deployment
 
-`npm run cf:dev` pre lokálny vývoj, `npm run cf:check` na kontrolu bez publikovania, `npm run deploy` na migrácie a publikovanie po nastavení D1 a Turnstile. Heslo štúdia a tajný kľúč len na serveri, lokálne testovacie hodnoty nesmú odomknúť verejný Worker. V tomto kroku sa nič nepublikuje ani nezapisuje do účtu Cloudflare.
+Use `bun run cf:dev` locally, `bun run cf:check` to verify without publishing and `bun run deploy` to migrate and publish after setting up D1 and Turnstile. Keep the studio password and secret key on the server. Local test values must not unlock a public Worker. The migration work itself must not publish or write to the Cloudflare account.

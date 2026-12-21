@@ -1,29 +1,33 @@
-# Časy vysielania — krátky dizajn
+# Broadcast times
 
-## Zámer a prečo
-Študent chce vedieť, či jeho pesničku už hrali, alebo ju zmeškal. Moderátor chce v histórii vidieť, čo sa kedy stalo. Ostatní majú vidieť atmosféru rádia: čo práve hrá a čo hralo naposledy.
+## Purpose
 
-## Ciele
-1. **Moje žiadosti:** „Odohrané o 14:32“, „Práve hrá od 14:28“, pri ostatných stavoch čas odoslania alebo zmeny stavu.
-2. **Štúdio:** pri histórii a práve hrajúcej skladbe čas udalosti.
-3. **Verejnosť:** pásik „Vo vysielaní“ s práve hrajúcou skladbou a poslednými odohranými s časom.
+Students want to know whether they missed their song. Presenters need a record of what happened and when. Other listeners should see what's playing and what just played.
 
-## Ne-ciele a anti-ciele
-- Žiadny odhad „tvoja pesnička bude o…“ — poradie mení moderátor, dĺžky nemáme spoľahlivo.
-- Verejne **nikdy** venovanie, príjemca, ani zamietnuté/preskočené žiadosti.
-- Neprepisovať čas odohrania pri presune v poradí alebo skrytí venovania.
+## Goals
 
-## Prístupy
-- **A (zvolený):** nové stĺpce `started` a `finished`, doplnené pri prechode stavu; verejný prehľad z existujúceho `GET /api/requests`. Malá migrácia, žiadna nová závislosť, žiadny nový endpoint.
-- **B:** odvodiť časy z `updated` — zamietnutý, lebo `updated` sa mení aj pri iných akciách.
-- **C:** samostatný denník udalostí — zbytočne veľké pre tri zobrazenia.
+1. **My requests:** Show when a song finished or started playing. For other states, show the submission or status change time.
+2. **Studio:** Show event times in history and on the current track.
+3. **Public page:** Include an on-air strip with the current and most recently played songs and their times.
 
-## Rozhodnutia o implementácii (moje)
-- `started` sa zapíše pri `play`, `finished` pri `finish`, `skip`, `reject`. Oba nullable.
-- Staré záznamy: `finished` sa dopočíta z `updated`; `started` ostane neznámy a nezobrazí sa.
-- Verejný prehľad: `now` (track + started) a `recent` (max. 5 odohraných: track + finished).
-- Formát: dnes „dnes o HH:MM“, inak „D. M. o HH:MM“, slovenské locale, čas servera uložený ako epoch ms.
-- Existujúce 12-sekundové obnovovanie na študentskej stránke načíta aj verejný prehľad.
+## Constraints
 
-## Ponechané na implementátora
-Presné CSS triedy a rozloženie pásika v rámci existujúceho vianočného vzhľadu.
+- Avoid estimates of future play times: presenters can change the order and durations are unreliable.
+- Never publish dedications, recipients, rejected requests or skipped requests.
+- Reordering a song or hiding a dedication must not overwrite its playback time.
+
+## Approaches
+
+- **Chosen:** Add `started` and `finished` columns, set them on state transitions and return the public overview from `GET /api/requests`. This requires a small migration and no new dependency or endpoint.
+- Deriving times from `updated` would be unreliable because other actions change it.
+- A separate event log would be excessive for these three views.
+
+## Implementation decisions
+
+- Both columns are nullable. Set `started` on `play` and `finished` on `finish`, `skip` or `reject`.
+- For older records, backfill `finished` from `updated`. Leave unknown start times blank.
+- Public overview: `now` (track and start time) and `recent` (up to five played tracks and finish times).
+- Store server times in epoch milliseconds and display them in Slovak: “dnes o HH:MM” today, otherwise “D. M. o HH:MM”.
+- The original design reused the student's 12-second polling interval for the public overview.
+
+The implementer chooses CSS classes and the strip's layout within the existing Christmas theme.

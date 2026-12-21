@@ -1,19 +1,19 @@
 # Rádio Gympel
 
-Študenti GKŠM pošlú pesničku zo svojho mobilu bez účtu. Moderátori ju skontrolujú a pustia v správnom poradí v školskom rozhlase. Dátum v hlavičke sa nezobrazuje.
+GKŠM students request songs on their phones without an account. Presenters review requests and play the songs in order over the school PA. Omit the date from the header.
 
-## Spôsoby vyhľadávania
+## Music search
 
-Samotné odkazy nútia študenta prepínať aplikácie. iTunes používateľ vylúčil. Predvolená kvóta YouTube Data API je 100 vyhľadávaní denne. Volíme YouTube.js bez prihlasovania, najskôr YouTube Music, potom videá z YouTube. Rozhranie je neoficiálne, preto musí fungovať aj vloženie odkazu a ručné zadanie interpreta a názvu počas výpadku vyhľadávača.
+Links alone would force students to switch apps. The user ruled out iTunes, and the original design assumed a default YouTube Data API quota of 100 searches per day. Use YouTube.js without signing in, trying YouTube Music first and YouTube videos second. Because the interface is unofficial, keep links and manual artist/title entry available during outages.
 
-## Študent
+## Student page
 
-Jedno vyhľadávacie pole. Mobil rozpozná odkazy Spotify, YouTube, YouTube Music, vyhľadáva po 300 ms, ruší staré požiadavky a krátkodobo uchová výsledky. Server zdieľa výsledky medzi klientmi. Študent môže pridať adresáta a krátke venovanie. Každé odoslanie overí server cez Cloudflare Turnstile. Súkromný odkaz ukáže stav bez zverejnenia iných žiadostí.
+Use one search field. Recognize Spotify, YouTube and YouTube Music links, debounce searches by 300 ms, cancel stale requests and briefly cache results. The server shares results across clients. Students may add a recipient and a short dedication. Verify every submission on the server with Cloudflare Turnstile. A private receipt shows the status without exposing other requests.
 
-## Štúdio
+## Studio
 
-Panel s heslom, QR kódom pre návštevníkov a vypínačom príjmu. Po schválení sa skladby zoradia podľa príchodu, moderátor ich môže presunúť. Duplicity označiť, venovania uchovať samostatne. Moderátor môže vynechať venovanie, zamietnuť žiadosť, otvoriť zdroj alebo dohľadať skladbu, označiť práve hrajúcu a odohranú skladbu. Ručné prehrávanie v pôvodnej službe. Bez platených filtrov. Zmeny sa prejavia na ostatných zariadeniach.
+Provide a password-protected dashboard, visitor QR code and intake switch. Queue approved tracks in arrival order and allow presenters to reorder them. Flag duplicates but keep their dedications separate. Presenters can omit a dedication, reject a request, open or look up a track, and mark it as playing or played. Playback is manual in the original service. Avoid paid filters. Reflect changes on other devices.
 
-## Vizuál
+## Visual design
 
-Space Grotesk, školské logo, ilustrácia rádia, výrazný nadpis a vlna. Kobalt #244AD7, jantár #FFBA00, atrament #091B45, ľad #F4F8FF, biela #FFFFFF. Na mobile je formulár v jednom stĺpci; na väčšej obrazovke je výber vedľa ilustrácie. Štúdio dáva prednosť čitateľnosti poradia.
+Use Space Grotesk, the school logo, an illustrated radio, a bold heading and a wave. Colors: cobalt `#244AD7`, amber `#FFBA00`, ink `#091B45`, ice `#F4F8FF` and white. Use a single column on phones and place the picker beside the illustration on larger screens. Prioritize queue readability in the studio.

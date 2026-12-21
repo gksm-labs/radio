@@ -30,9 +30,9 @@ English for contributors; Slovak for students and presenters. EUPL-1.2 for proje
 
 ### Task 2: Contributor experience
 
-- [ ] Add `LICENSE` from SPDX EUPL-1.2, `package.json` metadata and separate logo attribution in `README.md`. Compare the license against its source.
-- [ ] Write `README.md`, `docs/deployment.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md` and `.github/pull_request_template.md`. Cover existing D1 reuse and private reporting.
-- [ ] Translate remaining Slovak prose in `docs/superpowers/`. Check relative links, commands, privacy guidance and `git diff --check`. Commit the documentation.
+- [x] Add `LICENSE` from SPDX EUPL-1.2, `package.json` metadata and separate logo attribution in `README.md`. Compare the license against its source.
+- [x] Write `README.md`, `docs/deployment.md`, `CONTRIBUTING.md`, `SECURITY.md`, `.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md` and `.github/pull_request_template.md`. Cover existing D1 reuse and private reporting.
+- [x] Translate remaining Slovak prose in `docs/superpowers/`. Check relative links, commands, privacy guidance and `git diff --check`. Commit the documentation.
 
 ### Task 3: GitHub
 

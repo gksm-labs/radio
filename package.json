@@ -1,5 +1,14 @@
 {
   "name": "radio-gympel",
+  "description": "School radio song requests, dedications and a live moderation queue for presenters.",
+  "license": "EUPL-1.2",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gksm-labs/radio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/gksm-labs/radio/issues"
+  },
   "private": true,
   "packageManager": "bun@1.3.6",
   "type": "module",
